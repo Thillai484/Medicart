@@ -21,12 +21,18 @@ if (process.env.NODE_ENV !== 'production' && !allowedOrigins.includes('http://lo
   allowedOrigins.push('http://localhost:5173');
 }
 
+const vercelPreviewRegex = /^https:\/\/frontend-[a-z0-9-]+-thillai-maheshwaran-r-s-projects\.vercel\.app$/;
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+    if (!origin) {
       return callback(null, true);
     }
-    return callback(new Error(`CORS policy: origin ${origin} is not allowed`));
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalized) || vercelPreviewRegex.test(normalized)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
   },
   credentials: true,
 }));

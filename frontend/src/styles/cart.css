@@ -25,7 +25,7 @@
 
 .medicines-search-wrap { position: relative; flex: 1; min-width: 200px; }
 .medicines-search-icon { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 1rem; }
-.medicines-search-input { padding-left: 2.75rem; height: 44px; }
+.form-input.medicines-search-input { padding-left: 2.75rem; height: 44px; }
 
 .filter-select {
   height: 40px; padding: 0 0.875rem;

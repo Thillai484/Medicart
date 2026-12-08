@@ -125,6 +125,7 @@ CREATE POLICY "Users can delete own cart items"
 -- ============================================================
 GRANT ALL ON public.medicines  TO service_role;
 GRANT ALL ON public.profiles   TO service_role;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
 GRANT ALL ON public.carts      TO service_role;
 GRANT ALL ON public.cart_items TO service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;

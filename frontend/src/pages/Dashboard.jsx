@@ -20,9 +20,24 @@ export default function Dashboard({ cartCount = 0, cartSubtotal = 0 }) {
 
   const firstName = fullName.split(' ')[0];
 
-  // Greeting based on time of day
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+  // Live greeting — recalculates every minute so it stays correct all day
+  function getGreeting() {
+    const h = new Date().getHours();
+    if (h >= 5  && h < 12) return { text: 'Good Morning',   icon: '🌅' };
+    if (h >= 12 && h < 17) return { text: 'Good Afternoon', icon: '☀️' };
+    if (h >= 17 && h < 21) return { text: 'Good Evening',   icon: '🌆' };
+    return                         { text: 'Good Night',     icon: '🌙' };
+  }
+
+  const [greeting, setGreeting] = useState(getGreeting);
+
+  useEffect(() => {
+    // Recalculate immediately, then every 60 seconds
+    const tick = () => setGreeting(getGreeting());
+    tick();
+    const id = setInterval(tick, 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     async function load() {
@@ -54,7 +69,7 @@ export default function Dashboard({ cartCount = 0, cartSubtotal = 0 }) {
 
       {/* Welcome banner */}
       <div className="welcome-banner">
-        <div className="welcome-greeting">{greeting}, {firstName}! 👋</div>
+        <div className="welcome-greeting">{greeting.text}, {firstName}! {greeting.icon}</div>
         <p className="welcome-sub">
           Welcome to MediCart — your smart pharmacy. Browse medicines, add to cart and get instant billing.
         </p>

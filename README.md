@@ -163,7 +163,7 @@ Deploy in this order: **Supabase → Render → Vercel → update CORS & Auth UR
   - `PORT=5000` (or leave Render's default `PORT`)
   - `SUPABASE_URL`
   - `SUPABASE_SERVICE_ROLE_KEY`
-  - `FRONTEND_URL` (set to your Vercel URL, e.g. `https://medicart.vercel.app`; comma-separated if multiple)
+  - `FRONTEND_URL` (set to your Vercel URL, e.g. `https://medicart-30.vercel.app`; comma-separated if multiple)
 
 ### 3. Vercel (Frontend)
 - **Root Directory**: `frontend`
@@ -173,11 +173,13 @@ Deploy in this order: **Supabase → Render → Vercel → update CORS & Auth UR
 - **Environment Variables**:
   - `VITE_SUPABASE_URL`
   - `VITE_SUPABASE_ANON_KEY`
-  - `VITE_API_URL` (your Render backend URL, e.g. `https://medicart-backend.onrender.com`)
+  - `VITE_API_URL` (your Render backend URL, e.g. `https://medicart-ota3.onrender.com`)
 
 ### 4. Post-Deploy: Update CORS & Auth URLs
-1. **Render**: Set `FRONTEND_URL` to your deployed Vercel URL (no trailing slash needed) and redeploy if needed.
-2. **Supabase**: Under **Authentication → URL Configuration**, set **Site URL** to your Vercel URL and add it to **Redirect URLs**.
+1. **Render**: Set `FRONTEND_URL` to `https://medicart-30.vercel.app` (no trailing slash needed) and redeploy if needed.
+2. **Supabase**: Under **Authentication → URL Configuration**:
+   - **Site URL**: `https://medicart-30.vercel.app`
+   - **Redirect URLs**: `https://medicart-30.vercel.app` and `https://medicart-30.vercel.app/**` (plus `http://localhost:5173/**` for local dev)
 
 ---
 

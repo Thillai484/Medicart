@@ -67,14 +67,26 @@
 }
 
 .checkout-step-label {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-card);
+  padding-right: 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--text-faint);
   white-space: nowrap;
 }
 
-.checkout-step.active .checkout-step-label { color: var(--primary); }
-.checkout-step.done   .checkout-step-label { color: var(--teal); }
+.checkout-step.active .checkout-step-label {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-card);
+  padding-right: 0.75rem; color: var(--primary); }
+.checkout-step.done   .checkout-step-label {
+  position: relative;
+  z-index: 1;
+  background: var(--bg-card);
+  padding-right: 0.75rem; color: var(--teal); }
 
 /* Two-column layout on summary step */
 .checkout-layout {

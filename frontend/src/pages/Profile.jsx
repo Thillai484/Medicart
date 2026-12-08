@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { updateUserProfile, supabase } from '../services/auth';
 
 export default function Profile() {
-  const { user, profile, refreshProfile } = useAuth();
+  const { user, profile, memberSince, refreshProfile } = useAuth();
 
   // BUG FIX: sync form when profile loads asynchronously
   const [form, setForm] = useState({ full_name: '', phone: '', address: '' });
@@ -35,8 +36,12 @@ export default function Profile() {
     ? fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
     : (user?.email?.[0] || 'U').toUpperCase();
 
-  const memberSince = profile?.created_at
-    ? new Date(profile.created_at).toLocaleDateString('en-IN', { year:'numeric', month:'long', day:'numeric' })
+  // FIX: use user.created_at (Supabase Auth account creation timestamp)
+  // NOT profile.created_at (profiles table row insert time — could differ)
+  const memberSinceDisplay = memberSince
+    ? new Date(memberSince).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'long', year: 'numeric',
+      })
     : '—';
 
   async function handleSave(evt) {
@@ -114,7 +119,7 @@ export default function Profile() {
               <p style={{ color:'var(--text-muted)', fontSize:'0.9rem', marginBottom:'0.5rem' }}>{user?.email}</p>
               <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
                 <span className="badge badge-success" style={{ fontSize:'0.72rem' }}>✓ Verified</span>
-                <span className="badge badge-primary"  style={{ fontSize:'0.72rem' }}>Member since {memberSince}</span>
+                <span className="badge badge-primary"  style={{ fontSize:'0.72rem' }}>Member since {memberSinceDisplay}</span>
               </div>
             </div>
           </div>
@@ -233,7 +238,7 @@ export default function Profile() {
           </h3>
           <div style={{ display:'flex', flexDirection:'column', gap:'0' }}>
             {[
-              { label:'Member Since', value: memberSince },
+              { label:'Member Since',   value: memberSinceDisplay },
               { label:'Login Method', value: 'Email & Password' },
               { label:'Account Status', value: '✓ Active & Verified' },
             ].map(({ label, value }) => (
@@ -242,6 +247,21 @@ export default function Profile() {
                 <span style={{ color:'var(--text-primary)', fontWeight:600 }}>{value}</span>
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* Quick link to Order History */}
+        <div className="card" style={{ padding:'1.25rem 1.5rem', marginTop:'1.25rem' }}>
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+            <div>
+              <div style={{ fontWeight:700, fontSize:'1rem', color:'var(--text-primary)' }}>
+                📦 Order History
+              </div>
+              <div style={{ fontSize:'0.8125rem', color:'var(--text-muted)', marginTop:'0.2rem' }}>
+                View all your past orders and payment details
+              </div>
+            </div>
+            <Link to="/orders" className="btn btn-primary btn-sm">View Orders →</Link>
           </div>
         </div>
 

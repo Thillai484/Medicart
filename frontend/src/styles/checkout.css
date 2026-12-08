@@ -1,0 +1,124 @@
+/* ============================================================
+   MediCart – Checkout & QR Payment
+   ============================================================ */
+
+/* Step indicator */
+.checkout-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 2rem;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 2rem;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+}
+
+.checkout-step {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex: 1;
+  position: relative;
+}
+
+.checkout-step + .checkout-step::before {
+  content: '';
+  position: absolute;
+  left: -50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  top: 18px;
+  z-index: 0;
+}
+
+.checkout-step.done + .checkout-step::before,
+.checkout-step.active + .checkout-step::before {
+  background: var(--primary);
+}
+
+.checkout-step-dot {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.875rem; font-weight: 700;
+  background: var(--bg-muted);
+  color: var(--text-faint);
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  position: relative; z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.checkout-step.active .checkout-step-dot {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-light);
+}
+
+.checkout-step.done .checkout-step-dot {
+  background: var(--teal);
+  color: #fff;
+  border-color: var(--teal);
+}
+
+.checkout-step-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.checkout-step.active .checkout-step-label { color: var(--primary); }
+.checkout-step.done   .checkout-step-label { color: var(--teal); }
+
+/* Two-column layout on summary step */
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 1024px) { .checkout-layout { grid-template-columns: 1fr; } }
+
+/* QR payment card */
+.qr-payment-layout {
+  display: flex;
+  justify-content: center;
+}
+
+.qr-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.qr-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-muted);
+}
+
+.qr-code-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1.5rem 1.5rem;
+  background: var(--bg-card);
+}
+
+.qr-card > div:not(.qr-card-header):not(.qr-code-wrap) {
+  padding: 0 1.5rem 1.5rem;
+}

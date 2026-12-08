@@ -11,10 +11,12 @@ import Dashboard from './pages/Dashboard';
 import Medicines from './pages/Medicines';
 import Cart      from './pages/Cart';
 import Checkout  from './pages/Checkout';
+import Orders    from './pages/Orders';
 import Profile   from './pages/Profile';
 import { fetchCart } from './services/api';
+import { supabase }  from './services/auth';
 
-/* ── Authenticated layout wrapper ──────────────────────────── */
+/* ── Authenticated layout wrapper ─────────────────────────── */
 function AppLayout({ children, cartCount, cartSubtotal, onCartUpdate }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -30,37 +32,64 @@ function AppLayout({ children, cartCount, cartSubtotal, onCartUpdate }) {
           cartCount={cartCount}
           onMenuToggle={() => setSidebarOpen(s => !s)}
         />
+        {/* Pass shared props down to every page */}
         {React.cloneElement(children, { onCartUpdate, cartCount, cartSubtotal })}
       </div>
     </div>
   );
 }
 
-/* ── Root App ───────────────────────────────────────────────── */
+/* ── Root App ──────────────────────────────────────────────── */
 export default function App() {
   const [cartCount,    setCartCount]    = useState(0);
   const [cartSubtotal, setCartSubtotal] = useState(0);
 
-  const refreshCart = useCallback(async () => {
-    try {
-      const res = await fetchCart();
-      const items = res.items || [];
-
-      // BUG FIX: count total quantity across all items, not just line count
-      const totalQty = items.reduce((sum, it) => sum + (it.quantity || 1), 0);
-      setCartCount(totalQty);
-
-      // Local subtotal estimate (server billing is used for the actual invoice)
-      const sub = items.reduce((sum, it) => {
-        return sum + parseFloat(it.medicines?.price || 0) * it.quantity;
-      }, 0);
-      setCartSubtotal(Math.round(sub * 100) / 100);
-    } catch {
-      // Silently ignore — user may not be authenticated yet
-    }
+  /** Zero-out cart state immediately on logout so no stale data shows */
+  const clearCartState = useCallback(() => {
+    setCartCount(0);
+    setCartSubtotal(0);
   }, []);
 
-  useEffect(() => { refreshCart(); }, [refreshCart]);
+  /** Fetch the signed-in user's cart and update global counters */
+  const refreshCart = useCallback(async () => {
+    try {
+      const res   = await fetchCart();
+      const items = res.items || [];
+      // Sum all quantities, not just line count
+      setCartCount(items.reduce((s, it) => s + (it.quantity || 1), 0));
+      // Local subtotal estimate — server billing used for invoices
+      setCartSubtotal(
+        Math.round(
+          items.reduce((s, it) =>
+            s + parseFloat(it.medicines?.price || 0) * it.quantity, 0
+          ) * 100
+        ) / 100
+      );
+    } catch {
+      clearCartState();
+    }
+  }, [clearCartState]);
+
+  useEffect(() => {
+    refreshCart();
+
+    // Keep cart counts in sync with auth state
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT')  clearCartState();
+      if (event === 'SIGNED_IN')   refreshCart();
+    });
+
+    return () => subscription.unsubscribe();
+  }, [refreshCart, clearCartState]);
+
+  /* Helper: wrap a page in ProtectedRoute + AppLayout */
+  const page = (Page) => (
+    <ProtectedRoute>
+      <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
+        <Page />
+      </AppLayout>
+    </ProtectedRoute>
+  );
 
   return (
     <ThemeProvider>
@@ -72,49 +101,16 @@ export default function App() {
             <Route path="/signup" element={<Signup />} />
 
             {/* Protected */}
-            <Route path="/dashboard" element={
-              <ProtectedRoute>
-                <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
-                  <Dashboard />
-                </AppLayout>
-              </ProtectedRoute>
-            } />
-
-            <Route path="/medicines" element={
-              <ProtectedRoute>
-                <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
-                  <Medicines />
-                </AppLayout>
-              </ProtectedRoute>
-            } />
-
-            <Route path="/cart" element={
-              <ProtectedRoute>
-                <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
-                  <Cart />
-                </AppLayout>
-              </ProtectedRoute>
-            } />
-
-            <Route path="/checkout" element={
-              <ProtectedRoute>
-                <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
-                  <Checkout />
-                </AppLayout>
-              </ProtectedRoute>
-            } />
-
-            <Route path="/profile" element={
-              <ProtectedRoute>
-                <AppLayout cartCount={cartCount} cartSubtotal={cartSubtotal} onCartUpdate={refreshCart}>
-                  <Profile />
-                </AppLayout>
-              </ProtectedRoute>
-            } />
+            <Route path="/dashboard" element={page(Dashboard)} />
+            <Route path="/medicines" element={page(Medicines)} />
+            <Route path="/cart"      element={page(Cart)}      />
+            <Route path="/checkout"  element={page(Checkout)}  />
+            <Route path="/orders"    element={page(Orders)}    />
+            <Route path="/profile"   element={page(Profile)}   />
 
             {/* Fallbacks */}
-            <Route path="/"  element={<Navigate to="/dashboard" replace />} />
-            <Route path="*"  element={<Navigate to="/dashboard" replace />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </BrowserRouter>
       </AuthProvider>

@@ -1,52 +1,58 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase, getUserProfile } from '../services/auth';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser]       = useState(null);
+  const [user,    setUser]    = useState(null);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Load profile whenever user changes
-  async function loadProfile(authUser) {
-    if (!authUser) {
-      setProfile(null);
-      return;
-    }
+  const loadProfile = useCallback(async (authUser) => {
+    if (!authUser) { setProfile(null); return; }
     try {
-      const profileData = await getUserProfile(authUser.id);
-      setProfile(profileData);
+      const data = await getUserProfile(authUser.id);
+      setProfile(data);
     } catch {
       setProfile(null);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    // Get initial session
+    // Restore session on first load
     supabase.auth.getSession().then(({ data: { session } }) => {
-      const authUser = session?.user ?? null;
-      setUser(authUser);
-      loadProfile(authUser).finally(() => setLoading(false));
+      const u = session?.user ?? null;
+      setUser(u);
+      loadProfile(u).finally(() => setLoading(false));
     });
 
-    // Listen for auth changes
+    // React to every auth event — isolate state between accounts
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        const authUser = session?.user ?? null;
-        setUser(authUser);
-        await loadProfile(authUser);
+      async (event, session) => {
+        if (event === 'SIGNED_OUT') {
+          // Hard-clear — no stale data bleeds to the next login
+          setUser(null);
+          setProfile(null);
+          return;
+        }
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+          const u = session?.user ?? null;
+          setUser(u);
+          await loadProfile(u);
+        }
       }
     );
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [loadProfile]);
 
   const value = {
     user,
     profile,
     loading,
     isAuthenticated: !!user,
+    // Actual account creation date from Supabase Auth (not the profiles row timestamp)
+    memberSince: user?.created_at ?? null,
     refreshProfile: () => loadProfile(user),
   };
 

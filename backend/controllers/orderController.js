@@ -1,7 +1,35 @@
 const supabase = require('../config/supabase');
 const { processCartCalculation } = require('../services/billingService');
 
-const SESSION_TTL_SECONDS = 60; // Payment session expires in 60 seconds
+const SESSION_TTL_SECONDS = 60;
+
+/* ------------------------------------------------------------------ */
+/* GET /api/orders  — list all orders for the current user            */
+/* ------------------------------------------------------------------ */
+async function listOrders(req, res) {
+  try {
+    const { status } = req.query; // optional: paid | awaiting_payment | failed | cancelled
+    let query = supabase
+      .from('orders')
+      .select(`
+        id, status, subtotal, discount_pct, discount_amount,
+        delivery_fee, total, created_at,
+        order_items ( id, name, unit_price, quantity, item_total )
+      `)
+      .eq('user_id', req.user.id)
+      .order('created_at', { ascending: false });
+
+    if (status && status !== 'all') query = query.eq('status', status);
+
+    const { data: orders, error } = await query;
+    if (error) throw new Error(error.message);
+
+    return res.status(200).json({ success: true, orders: orders || [] });
+  } catch (err) {
+    console.error('listOrders error:', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* POST /api/orders  — create order from current cart                  */
@@ -232,4 +260,4 @@ async function verifyPayment(req, res) {
   }
 }
 
-module.exports = { createOrder, getOrder, createPaymentSession, verifyPayment };
+module.exports = { listOrders, createOrder, getOrder, createPaymentSession, verifyPayment };

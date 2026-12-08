@@ -2,21 +2,29 @@ const express = require('express');
 const router  = express.Router();
 const { requireAuth } = require('../middleware/authMiddleware');
 const {
-  createOrder, getOrder, createPaymentSession, verifyPayment,
+  listOrders,
+  createOrder,
+  getOrder,
+  createPaymentSession,
+  verifyPayment,
 } = require('../controllers/orderController');
 
 router.use(requireAuth);
 
-// POST /api/orders              — create order from cart
+// GET  /api/orders          — list current user's orders (optional ?status=)
+router.get('/', listOrders);
+
+// POST /api/orders          — create order from cart
 router.post('/', createOrder);
 
-// GET  /api/orders/:orderId     — get order detail
-router.get('/:orderId', getOrder);
-
-// POST /api/orders/payment-session  — create/renew QR payment session
+// IMPORTANT: specific sub-routes BEFORE /:orderId to avoid route conflict
+// POST /api/orders/payment-session
 router.post('/payment-session', createPaymentSession);
 
-// POST /api/orders/verify-payment   — confirm or fail payment
+// POST /api/orders/verify-payment
 router.post('/verify-payment', verifyPayment);
+
+// GET  /api/orders/:orderId — single order detail
+router.get('/:orderId', getOrder);
 
 module.exports = router;

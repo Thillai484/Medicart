@@ -1,0 +1,224 @@
+/* ============================================================
+   MediCart – Order History styles
+   ============================================================ */
+
+/* ── Filter tabs ── */
+.order-filter-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border-light);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.order-filter-tab {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+.order-filter-tab:hover  { color: var(--primary); }
+.order-filter-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ── Orders list ── */
+.orders-list { display: flex; flex-direction: column; gap: 1rem; }
+
+/* ── Order card ── */
+.order-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+.order-card:hover { box-shadow: var(--shadow-md); }
+
+/* Header row — always visible, click to expand */
+.order-card-header {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.125rem 1.5rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.order-card-header:hover { background: var(--bg-hover); }
+
+.order-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.order-id {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.02em;
+}
+.order-date {
+  font-size: 0.775rem;
+  color: var(--text-faint);
+}
+
+/* Item pills preview */
+.order-card-summary { min-width: 0; overflow: hidden; }
+.order-items-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-items: center;
+}
+.order-item-pill {
+  font-size: 0.775rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-full);
+  padding: 0.15rem 0.6rem;
+  white-space: nowrap;
+}
+.order-item-pill.muted { color: var(--text-faint); }
+
+.order-card-right {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex-shrink: 0;
+}
+.order-total {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.order-expand-icon {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  min-width: 10px;
+}
+
+/* ── Expanded detail ── */
+.order-card-detail {
+  border-top: 1px solid var(--border-light);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: var(--bg-muted);
+  animation: expandDown 0.2s ease;
+}
+@keyframes expandDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Item table */
+.order-items-table {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.order-items-thead {
+  display: grid;
+  grid-template-columns: 1fr 100px 60px 100px;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-light);
+}
+.order-items-row {
+  display: grid;
+  grid-template-columns: 1fr 100px 60px 100px;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--border-light);
+  align-items: center;
+  transition: background 0.15s;
+}
+.order-items-row:last-child { border-bottom: none; }
+.order-items-row:hover      { background: var(--bg-hover); }
+.order-item-name  { font-weight: 600; color: var(--text-primary); }
+.order-item-total { font-weight: 700; color: var(--text-primary); text-align: right; }
+
+/* Billing panel */
+.order-billing {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  max-width: 320px;
+}
+.order-billing-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  padding: 0.3rem 0;
+  color: var(--text-muted);
+}
+.order-billing-row span:last-child           { font-weight: 600; color: var(--text-secondary); }
+.order-billing-row.discount span:last-child  { color: var(--teal); }
+.order-billing-row.free-del span:last-child  { color: var(--teal); }
+.order-billing-divider { height: 1px; background: var(--border-light); margin: 0.5rem 0; }
+.order-billing-row.total span:first-child { font-weight: 700; color: var(--text-primary); font-size: 0.9375rem; }
+.order-billing-row.total span:last-child  { font-size: 1.0625rem; font-weight: 800; color: var(--primary); }
+
+/* Footer chips */
+.order-detail-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.order-meta-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  flex: 1;
+  min-width: 150px;
+}
+.order-meta-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+}
+.order-meta-value {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .order-card-header          { grid-template-columns: 1fr auto; }
+  .order-card-summary         { display: none; }
+  .order-items-thead,
+  .order-items-row            { grid-template-columns: 1fr 60px 80px; }
+  .order-items-thead span:nth-child(2),
+  .order-items-row  span:nth-child(2) { display: none; }
+  .order-billing              { max-width: 100%; }
+}

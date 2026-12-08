@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider }  from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute    from './components/ProtectedRoute';
+import ErrorBoundary     from './components/ErrorBoundary';
 import Sidebar   from './components/Sidebar';
 import Navbar    from './components/Navbar';
 import Login        from './pages/Login';
@@ -54,6 +55,11 @@ export default function App() {
   /** Fetch the signed-in user's cart and update global counters */
   const refreshCart = useCallback(async () => {
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        clearCartState();
+        return;
+      }
       const res   = await fetchCart();
       const items = res.items || [];
       // Sum all quantities, not just line count
@@ -96,7 +102,8 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
+          <ErrorBoundary>
+            <Routes>
             {/* Public */}
             <Route path="/login"         element={<Login />} />
             <Route path="/signup"        element={<Signup />} />
@@ -113,7 +120,8 @@ export default function App() {
             {/* Fallbacks */}
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
-          </Routes>
+            </Routes>
+          </ErrorBoundary>
         </BrowserRouter>
       </AuthProvider>
     </ThemeProvider>

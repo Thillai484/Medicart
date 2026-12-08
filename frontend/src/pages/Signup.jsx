@@ -31,12 +31,6 @@ function PasswordStrength({ password }) {
         ))}
       </div>
       <span className={`pw-strength-label ${cls}`}>{label} password</span>
-      {showInboxModal && (
-        <CheckInboxModal
-          email={submittedEmail}
-          onClose={() => setShowInboxModal(false)}
-        />
-      )}
     </div>
   );
 }

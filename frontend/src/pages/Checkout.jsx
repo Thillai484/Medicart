@@ -226,14 +226,28 @@ export default function Checkout({ onCartUpdate }) {
         </p>
       </div>
 
-      {/* Step indicator */}
+      {/* Step indicator — dots centred above labels, connectors between */}
       <div className="checkout-steps">
-        {['summary','qr_payment','result'].map((s, i) => (
-          <div key={s} className={`checkout-step ${step === s ? 'active' : ''} ${['result'].includes(step) && i < 2 ? 'done' : step === 'qr_payment' && i < 1 ? 'done' : ''}`}>
-            <div className="checkout-step-dot">{['result'].includes(step) && i < 2 ? '✓' : step === 'qr_payment' && i < 1 ? '✓' : i + 1}</div>
-            <span className="checkout-step-label">{['Order Summary','Pay','Done'][i]}</span>
-          </div>
-        ))}
+        {[
+          { key: 'summary',    label: 'Order Summary' },
+          { key: 'qr_payment', label: 'Pay'           },
+          { key: 'result',     label: 'Done'          },
+        ].map(({ key, label }, i) => {
+          // Map every step name to a numeric index
+          const idx = { summary: 0, processing: 0, qr_payment: 1, result: 2 };
+          const current = idx[step] ?? 0;
+          const isDone   = i < current;
+          const isActive = i === current;
+          return (
+            <div
+              key={key}
+              className={`checkout-step${isDone ? ' done' : ''}${isActive ? ' active' : ''}`}
+            >
+              <div className="checkout-step-dot">{isDone ? '✓' : i + 1}</div>
+              <span className="checkout-step-label">{label}</span>
+            </div>
+          );
+        })}
       </div>
 
       {error && <div className="alert alert-error" style={{ marginBottom:'1rem' }}>⚠️ {error}</div>}

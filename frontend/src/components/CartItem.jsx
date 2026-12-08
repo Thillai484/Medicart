@@ -1,17 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80';
 
 export default function CartItem({ item, onUpdateQuantity, onRemove }) {
-  const [imgSrc, setImgSrc] = useState(item.medicines?.image_url || FALLBACK_IMAGE);
+  // BUG FIX: derive imgSrc from prop so it updates if the item prop changes
+  const [imgSrc,   setImgSrc]   = useState(item.medicines?.image_url || FALLBACK_IMAGE);
   const [updating, setUpdating] = useState(false);
+
+  // Keep image in sync if the parent re-renders with a different item
+  useEffect(() => {
+    setImgSrc(item.medicines?.image_url || FALLBACK_IMAGE);
+  }, [item.medicines?.image_url]);
 
   const medicine  = item.medicines;
   const unitPrice = parseFloat(medicine?.price || 0);
   const itemTotal = unitPrice * item.quantity;
 
+  // BUG FIX: use ?? instead of || so stock=0 is treated as 0, not 1
+  const maxQty = medicine?.stock ?? 0;
+
   async function handleQtyChange(newQty) {
-    if (newQty < 1 || newQty > (medicine?.stock || 1) || updating) return;
+    if (newQty < 1 || newQty > maxQty || updating) return;
     setUpdating(true);
     try {
       await onUpdateQuantity(item.id, newQty);
@@ -30,11 +39,11 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
   }
 
   return (
-    <div className={`cart-item ${updating ? 'opacity-50' : ''}`} style={{ opacity: updating ? 0.6 : 1 }}>
+    <div className="cart-item" style={{ opacity: updating ? 0.6 : 1, transition: 'opacity 0.2s' }}>
       {/* Image */}
       <img
         src={imgSrc}
-        alt={medicine?.name}
+        alt={medicine?.name || 'Medicine'}
         className="cart-item-image"
         onError={() => setImgSrc(FALLBACK_IMAGE)}
         loading="lazy"
@@ -46,7 +55,9 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
         <p className="cart-item-brand">by {medicine?.brand}</p>
         <p className="cart-item-unit-price">₹{unitPrice.toFixed(2)} each</p>
         {medicine?.prescription_required && (
-          <span className="badge badge-rx" style={{ marginTop: '0.25rem' }}>Rx Required</span>
+          <span className="badge badge-rx" style={{ marginTop: '0.25rem' }}>
+            Rx Required
+          </span>
         )}
       </div>
 
@@ -67,7 +78,7 @@ export default function CartItem({ item, onUpdateQuantity, onRemove }) {
           <button
             className="qty-btn"
             onClick={() => handleQtyChange(item.quantity + 1)}
-            disabled={item.quantity >= (medicine?.stock || 1) || updating}
+            disabled={item.quantity >= maxQty || updating}
             aria-label="Increase quantity"
           >
             +

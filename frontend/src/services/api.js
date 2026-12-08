@@ -102,3 +102,9 @@ export function verifyPayment(sessionId, action) {
 }
 
 export function getOrderById(orderId) { return apiFetch(`/api/orders/${orderId}`); }
+
+/** List current user's orders. status = 'all' | 'paid' | 'awaiting_payment' | 'failed' | 'cancelled' */
+export function fetchOrders(status = 'all') {
+  const q = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+  return apiFetch(`/api/orders${q}`);
+}

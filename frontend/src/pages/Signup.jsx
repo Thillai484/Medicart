@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { signUp } from '../services/auth';
+import { signUp, supabase } from '../services/auth';
+import CheckInboxModal from '../components/CheckInboxModal';
 import '../styles/auth.css';
 
 /* ── Password strength calculator ── */
@@ -30,6 +31,12 @@ function PasswordStrength({ password }) {
         ))}
       </div>
       <span className={`pw-strength-label ${cls}`}>{label} password</span>
+      {showInboxModal && (
+        <CheckInboxModal
+          email={submittedEmail}
+          onClose={() => setShowInboxModal(false)}
+        />
+      )}
     </div>
   );
 }
@@ -72,10 +79,32 @@ export default function Signup() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirmPassword: '' });
   const [errors, setErrors]     = useState({});
   const [apiError, setApiError] = useState('');
-  const [success, setSuccess]   = useState('');
   const [loading, setLoading]   = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showConf, setShowConf] = useState(false);
+  const [showInboxModal, setShowInboxModal] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (active && session) {
+        navigate('/dashboard', { replace: true });
+      }
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        setShowInboxModal(false);
+        navigate('/dashboard', { replace: true });
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [navigate]);
 
   const strength = getStrength(form.password);
 
@@ -94,16 +123,27 @@ export default function Signup() {
 
   async function handleSubmit(evt) {
     evt.preventDefault();
-    setApiError(''); setSuccess('');
+    setApiError('');
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length > 0) return;
 
     setLoading(true);
     try {
-      await signUp({ email: form.email.trim(), password: form.password, fullName: form.fullName.trim() });
-      setSuccess('Account created! Redirecting to dashboard…');
-      setTimeout(() => navigate('/dashboard'), 1500);
+      const emailTrimmed = form.email.trim();
+      const data = await signUp({
+        email: emailTrimmed,
+        password: form.password,
+        fullName: form.fullName.trim(),
+      });
+
+      if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        setApiError('This email is already registered. Please sign in.');
+        return;
+      }
+
+      setSubmittedEmail(emailTrimmed);
+      setShowInboxModal(true);
     } catch (err) {
       setApiError(err.message || 'Signup failed. Please try again.');
     } finally {
@@ -163,10 +203,7 @@ export default function Signup() {
           </div>
 
           {apiError && (
-            <div className="alert alert-error" style={{ marginBottom: '1rem' }}>⚠️ {apiError}</div>
-          )}
-          {success && (
-            <div className="alert alert-success" style={{ marginBottom: '1rem' }}>✅ {success}</div>
+            <div className="alert alert-error" role="alert" aria-live="polite" style={{ marginBottom: '1rem' }}>⚠️ {apiError}</div>
           )}
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
@@ -268,6 +305,12 @@ export default function Signup() {
           </div>
         </div>
       </div>
+      {showInboxModal && (
+        <CheckInboxModal
+          email={submittedEmail}
+          onClose={() => setShowInboxModal(false)}
+        />
+      )}
     </div>
   );
 }

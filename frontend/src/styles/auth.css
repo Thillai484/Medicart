@@ -359,3 +359,112 @@
   .auth-hero  { display: none; }
   .auth-panel { padding: 2rem 1.25rem; min-height: 100vh; justify-content: flex-start; padding-top: 3rem; }
 }
+
+/* ── Check Inbox Modal & Auth Callback ── */
+.inbox-modal-overlay {
+  animation: fadeIn 0.2s ease-out;
+}
+
+.inbox-modal {
+  max-width: 420px;
+  text-align: center;
+  animation: slideUpFade 0.25s ease-out;
+}
+
+.inbox-mail-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 0.75rem;
+  animation: mailBob 2.2s ease-in-out infinite;
+}
+
+.inbox-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.inbox-change-email-link {
+  background: none;
+  border: none;
+  color: var(--text-muted, #64748b);
+  font-size: 0.875rem;
+  cursor: pointer;
+  text-decoration: underline;
+  margin-top: 0.25rem;
+  padding: 0.25rem;
+}
+
+.inbox-change-email-link:hover {
+  color: var(--primary, #0284c7);
+}
+
+.auth-callback-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--bg-page, #f8fafc);
+}
+
+.auth-callback-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card, #ffffff);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  text-align: center;
+  animation: slideUpFade 0.25s ease-out;
+}
+
+.callback-check-wrap {
+  margin: 0 auto 1rem;
+  display: inline-flex;
+}
+
+.callback-checkmark-circle {
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+  animation: strokeDraw 0.45s ease-out forwards;
+}
+
+.callback-checkmark-check {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: strokeDraw 0.35s 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes mailBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes strokeDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inbox-modal-overlay,
+  .inbox-modal,
+  .inbox-mail-icon,
+  .auth-callback-card,
+  .callback-checkmark-circle,
+  .callback-checkmark-check {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

@@ -5,8 +5,9 @@ import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute    from './components/ProtectedRoute';
 import Sidebar   from './components/Sidebar';
 import Navbar    from './components/Navbar';
-import Login     from './pages/Login';
-import Signup    from './pages/Signup';
+import Login        from './pages/Login';
+import Signup       from './pages/Signup';
+import AuthCallback from './pages/AuthCallback';
 import Dashboard from './pages/Dashboard';
 import Medicines from './pages/Medicines';
 import Cart      from './pages/Cart';
@@ -97,8 +98,9 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             {/* Public */}
-            <Route path="/login"  element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route path="/login"         element={<Login />} />
+            <Route path="/signup"        element={<Signup />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
 
             {/* Protected */}
             <Route path="/dashboard" element={page(Dashboard)} />
